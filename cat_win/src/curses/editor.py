@@ -104,7 +104,7 @@ class Editor:
         self.line_sep = '\n'
         self.window_content = []
         self._syntax_cache: dict = {}
-        self._syntax_highlighter_key = Path(self.file).suffix.casefold()
+        self._syntax_highlighter_key = Path(self.file).suffix.casefold() or Path(self.file).name.casefold()
         self._syntax_highlighter = SyntaxHighlighter.get_plugin(self._syntax_highlighter_key)
 
         self.special_chars: dict = {}
@@ -1926,15 +1926,15 @@ class Editor:
         curses.curs_set(0)
         self.curse_window.clear()
 
-        available_plugins, extensions_by_name = SyntaxHighlighter.get_available_plugins()
-        current_plugin_name = next(
-            (k for k, v in available_plugins.items() if v == self._syntax_highlighter),
-            None
-        )
+        extensions_by_name = SyntaxHighlighter.get_available_plugins()
+        available_plugins = list(extensions_by_name.keys())
+
         selected_idx = 0
-        if self._syntax_highlighter is not None:
-            selected_idx = list(available_plugins.values()).index(self._syntax_highlighter)
-        available_plugins = list(available_plugins.keys())
+        current_plugin_name = getattr(self._syntax_highlighter, 'name', None)
+        if current_plugin_name in available_plugins:
+            selected_idx = available_plugins.index(current_plugin_name)
+        else:
+            current_plugin_name = None
 
         max_y, max_x = self.getxymax()
         max_y += self.status_bar_size - 2

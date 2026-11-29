@@ -1429,7 +1429,7 @@ class TestEditor(TestCase):
         ed4.get_char = iter([('', b'_key_enter')])
         plugin = MagicMock()
         plugin.token_color_map = {}
-        with patch('cat_win.src.curses.editor.SyntaxHighlighter.get_available_plugins', return_value=({'None': None, 'Py': 'py-plugin'}, {'None': '', 'Py': '.py'})):
+        with patch('cat_win.src.curses.editor.SyntaxHighlighter.get_available_plugins', return_value={'None': (), 'Py': ('.py',)}):
             with patch('cat_win.src.curses.editor.SyntaxHighlighter.get_plugin', return_value=plugin):
                 ed4._function_sel_highlight()
         self.assertEqual(ed4._syntax_highlighter, plugin)
@@ -1562,11 +1562,10 @@ class TestEditor(TestCase):
         plugin = MagicMock()
         plugin.token_color_map = {}
         available = {
-            'None': None,
-            'PythonLongName': 'py-plugin',
-            'JavaScriptLongName': 'js-plugin',
+            'None': (),
+            'PythonLongName': ('.py',),
+            'JavaScriptLongName': ('.js',),
         }
-        extensions = {'None': '', 'PythonLongName': '.py', 'JavaScriptLongName': '.js'}
 
         ed.get_char = iter([
             ('', b'_move_key_ctl_down'),
@@ -1577,7 +1576,7 @@ class TestEditor(TestCase):
             ('', b'_move_key_ctl_left'),
             ('', b'_function_sel_highlight'),
         ])
-        with patch('cat_win.src.curses.editor.SyntaxHighlighter.get_available_plugins', return_value=(available, extensions)):
+        with patch('cat_win.src.curses.editor.SyntaxHighlighter.get_available_plugins', return_value=available):
             with patch('cat_win.src.curses.editor.SyntaxHighlighter.get_plugin', return_value=plugin):
                 ed._function_sel_highlight()
         self.assertEqual(ed._syntax_highlighter, plugin)
@@ -2036,7 +2035,7 @@ class TestEditor(TestCase):
             ('', b'_function_sel_highlight'),
         ])
         with patch.object(ed, '_action_background', return_value=True):
-            with patch('cat_win.src.curses.editor.SyntaxHighlighter.get_available_plugins', return_value=({'None': None, 'Py': plugin}, {'None': '', 'Py': '.py'})):
+            with patch('cat_win.src.curses.editor.SyntaxHighlighter.get_available_plugins', return_value={'None': (), 'Py': ('.py',)}):
                 with patch('cat_win.src.curses.editor.SyntaxHighlighter.get_plugin', return_value=plugin):
                     with patch('cat_win.src.curses.editor.resize_term'):
                         ed._function_sel_highlight()
@@ -2296,7 +2295,7 @@ class TestEditor(TestCase):
             ('', b'_function_sel_highlight'),
         ])
         with patch.object(ed, '_action_background', return_value=True):
-            with patch('cat_win.src.curses.editor.SyntaxHighlighter.get_available_plugins', return_value=({'None': None, 'Py': 'p1', 'Js': 'p2', 'Txt': 'p3'}, {'None': '', 'Py': '.py', 'Js': '.js', 'Txt': '.txt'})):
+            with patch('cat_win.src.curses.editor.SyntaxHighlighter.get_available_plugins', return_value={'None': (), 'Py': ('.py',), 'Js': ('.js',), 'Txt': ('.txt',)}):
                 with patch('cat_win.src.curses.editor.SyntaxHighlighter.get_plugin', return_value=MagicMock()):
                     with patch('cat_win.src.curses.editor.resize_term'):
                         ed._function_sel_highlight()
@@ -2637,7 +2636,7 @@ class TestEditor(TestCase):
             return None
 
         eh.curse_window.addstr.side_effect = _hl_addstr_status_side
-        with patch('cat_win.src.curses.editor.SyntaxHighlighter.get_available_plugins', return_value=({}, {})):
+        with patch('cat_win.src.curses.editor.SyntaxHighlighter.get_available_plugins', return_value={}):
             eh._function_sel_highlight()
 
         # _function_sel_highlight: row addstr error and paging footer
@@ -2645,7 +2644,7 @@ class TestEditor(TestCase):
         eh2.curse_window = MagicMock()
         eh2.getxymax = lambda: (3, 15)
         eh2.get_char = iter([('', b'_action_quit')])
-        plugins = ({'None': None, 'A': 'a', 'B': 'b', 'C': 'c', 'D': 'd'}, {'None': ''})
+        plugins = {'None': (), 'A': ('.a',), 'B': ('.b',), 'C': ('.c',), 'D': ('.d',)}
         eh2.curse_window.addstr.side_effect = mm.error
         with patch('cat_win.src.curses.editor.SyntaxHighlighter.get_available_plugins', return_value=plugins):
             eh2._function_sel_highlight()
