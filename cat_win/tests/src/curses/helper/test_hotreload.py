@@ -147,32 +147,22 @@ class TestHotReload(TestCase):
         self.assertTrue(res)
         self.assertIn('RuntimeError', res)
 
-    def test_reload_preserves_runtime_plugin_registrations(self):
+    def test_reload_drops_runtime_plugin_registrations(self):
         highlighter_src = (
             "class SyntaxHighlighter:\n"
             "    _plugins_by_name = {}\n"
-            "    _extensions_by_name = {}\n"
-            "    _plugins_by_extension = {}\n"
-            "\n"
-            "SyntaxHighlighter._plugins_by_name['py'] = 'tok_v1'\n"
-            "SyntaxHighlighter._extensions_by_name['py'] = ('.py',)\n"
+            "    _plugins_by_filename = {}\n"
         )
-        _, paths, _ = self._mk_tmp_pkg(
+        _, _, _ = self._mk_tmp_pkg(
             _HELPER_V1 + '\n\n' + highlighter_src, _VIEW_V1)
         helper_module = sys.modules['hot_pkg.helper']
-        highlighter = helper_module.SyntaxHighlighter
-        # a mod registers an additional plugin at runtime
-        highlighter._plugins_by_name['custom'] = 'tok_mod'
-        self._write(paths['helper'],
-                    (_HELPER_V1 + '\n\n' + highlighter_src)
-                    .replace("'tok_v1'", "'tok_v2'"))
+        helper_module.SyntaxHighlighter._plugins_by_name['custom'] = 'tok_mod'
+        helper_module.SyntaxHighlighter._plugins_by_filename['.custom'] = 'tok_mod'
 
         self.assertEqual(hotreload.reload_modules(('hot_pkg.helper',)), '')
         fresh = sys.modules['hot_pkg.helper'].SyntaxHighlighter
-        # re-executed (builtin) registration wins ...
-        self.assertEqual(fresh._plugins_by_name['py'], 'tok_v2')
-        # ... while runtime registered plugins survive the reload
-        self.assertEqual(fresh._plugins_by_name['custom'], 'tok_mod')
+        self.assertNotIn('custom', fresh._plugins_by_name)
+        self.assertNotIn('.custom', fresh._plugins_by_filename)
 
     def test_hot_swap_view_applies_code_changes(self):
         _, paths, view_module = self._mk_tmp_pkg(_HELPER_V1, _VIEW_V1)

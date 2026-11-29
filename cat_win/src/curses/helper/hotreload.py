@@ -64,36 +64,6 @@ def _drop_bytecode_cache(module) -> None:
         pass
 
 
-# registries of SyntaxHighlighter plugins.
-# used to merge potentially modded entries back
-_PLUGIN_REGISTRIES = (
-    '_plugins_by_name',
-    '_extensions_by_name',
-    '_plugins_by_extension',
-)
-
-
-def _stash_plugin_registries(module):
-    highlighter = getattr(module, 'SyntaxHighlighter', None)
-    stashed = {
-        name: dict(getattr(highlighter, name, {}))
-        for name in _PLUGIN_REGISTRIES
-        if isinstance(getattr(highlighter, name, None), dict)
-    }
-    return stashed or None
-
-
-def _restore_plugin_registries(module, stashed: dict) -> None:
-    highlighter = getattr(module, 'SyntaxHighlighter', None)
-    if highlighter is None:
-        return
-    for name, entries in stashed.items():
-        registry = getattr(highlighter, name, None)
-        if isinstance(registry, dict):
-            for key, value in entries.items():
-                registry.setdefault(key, value)
-
-
 def reload_modules(module_names: tuple) -> str:
     """
     dynamically reload the given modules in place, keeping the
@@ -111,14 +81,11 @@ def reload_modules(module_names: tuple) -> str:
         module = sys.modules.get(module_name)
         if module is None:
             continue
-        stashed_registries = _stash_plugin_registries(module)
         _drop_bytecode_cache(module)
         try:
             importlib.reload(module)
         except Exception as exc:
             return f'{type(exc).__name__}: {exc}'
-        if stashed_registries is not None:
-            _restore_plugin_registries(module, stashed_registries)
     return ''
 
 
