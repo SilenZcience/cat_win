@@ -64,6 +64,9 @@ class TestConverter(TestCase):
         self.assertEqual(Converter.is_dec('1'), expected_output)
         self.assertEqual(Converter.is_dec('-1'), expected_output)
         self.assertEqual(Converter.is_dec('999'), expected_output)
+        self.assertEqual(Converter.is_dec('999.0'), expected_output)
+        self.assertEqual(Converter.is_dec('999.999'), expected_output)
+        self.assertEqual(Converter.is_dec('-999.999'), expected_output)
 
         self.assertEqual(Converter.is_hex('1'), expected_output)
         self.assertEqual(Converter.is_hex('-1'), expected_output)
@@ -85,7 +88,9 @@ class TestConverter(TestCase):
     def test_wrong_input(self):
         expected_output = False
         self.assertEqual(Converter.is_dec('0x1'), expected_output)
-        self.assertEqual(Converter.is_dec('1.5'), expected_output)
+        self.assertEqual(Converter.is_dec('1.5.0'), expected_output)
+        self.assertEqual(Converter.is_dec('1.a'), expected_output)
+        self.assertEqual(Converter.is_dec('1.-0'), expected_output)
 
         self.assertEqual(Converter.is_hex('FG'), expected_output)
         self.assertEqual(Converter.is_hex('0x-999'), expected_output)

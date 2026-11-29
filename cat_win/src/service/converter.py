@@ -239,7 +239,11 @@ class Converter:
         """
         if _v.startswith('-'):
             _v = _v[1:]
-        return _v.isdecimal() and _v != ''
+        _vs = _v.split('.')
+        for _p in _vs[:2]:
+            if not _p.isdecimal():
+                return False
+        return len(_vs) <= 2 and _v != ''
 
     @staticmethod
     def is_oct(_v: str) -> bool:
@@ -312,7 +316,7 @@ class Converter:
         (str):
             the converted string
         """
-        return __format_conversion_line__(int(value), leading)
+        return __format_conversion_line__(int(float(value)), leading)
 
     @staticmethod
     def c_from_oct(value: str, leading: bool = False) -> str:
