@@ -1210,7 +1210,7 @@ def _shell_highlighter():
         number_pattern=r"""\b\d+\b""",
         simple_string_pattern=r"'(?:[^'\n])*'|\"(?:\\.|[^\"\\\n])*\"",
         token_color_map={
-            TOKEN_KEYWORD: 'lightblue',
+            TOKEN_KEYWORD: 'magenta',
             'variable': 'lightcyan',
             'operator': 'yellow',
         }
