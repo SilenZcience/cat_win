@@ -2542,7 +2542,6 @@ class Editor:
         """
         try:
             self._init_screen()
-            self._init_highlighter_colors()
             if fg:
                 self.get_char = self._get_new_char()
                 self._f_content_gen = (line for line in [])
@@ -2551,6 +2550,7 @@ class Editor:
                     self.error_bar = 'Out-Of-Sync Error: The file has been modified since backgrounding.'
             else:
                 self._build_file_upto()
+            self._init_highlighter_colors()
             self._run()
         except (Exception, KeyboardInterrupt) as e:
             curses.endwin()
