@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file. <br>
 Start of documentation: 2023-02-16 / v1.1.0
 
+## [2.0.4] - TBA
+
+### Bugfixes
+
+- fixed syntax highlighting colors not being correctly initialized when restoring a backgrounded session using `fg`.
+
+
 ## [2.0.3] - 2026-12-04
 
 ### Minor Changes
